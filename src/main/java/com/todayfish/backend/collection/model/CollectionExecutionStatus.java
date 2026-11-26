@@ -8,10 +8,11 @@ public enum CollectionExecutionStatus {
     FAILED,
     CANCELED;
 
+    // 실행이 종료되었는지 판단
     public boolean isTerminal() {
         return switch (this) {
-            case PENDING, RUNNING, SUCCEEDED, PARTIAL_SUCCESS -> true;
-            case FAILED, CANCELED -> false;
+            case PENDING, RUNNING -> false;
+            case FAILED, CANCELED, SUCCEEDED, PARTIAL_SUCCESS -> true;
         };
     }
 }

@@ -111,7 +111,7 @@ public class CollectionBatch {
 
     private void validateStatus(CollectionExecutionStatus expected) {
         if (this.status != expected) {
-            throw new IllegalArgumentException("Expected status: " + expected + ", but actual status: " + this.status);
+            throw new IllegalStateException("Expected status: " + expected + ", but actual status: " + this.status);
         }
     }
 }
