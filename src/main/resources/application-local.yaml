@@ -12,3 +12,14 @@ spring:
       enabled: true
       lifecycle-management: start-only
       file: compose.yaml
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    validate-on-migrate: true
+    validate-migration-naming: true
+    baseline-on-migrate: false
+    clean-disabled: true
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
