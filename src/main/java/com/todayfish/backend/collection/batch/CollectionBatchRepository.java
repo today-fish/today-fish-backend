@@ -1,7 +1,9 @@
 package com.todayfish.backend.collection.batch;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.context.annotation.Description;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -58,4 +60,12 @@ public interface CollectionBatchRepository extends JpaRepository<CollectionBatch
             @Param("startedAt") Instant startedAt,
             @Param("targetInsightKeys") String targetInsightKeys
     );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT b
+            FROM CollectionBatch b
+            WHERE b.id = :id
+            """)
+    Optional<CollectionBatch> findByIdForUpdate(@Param("id") UUID id);
 }
