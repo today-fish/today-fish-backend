@@ -1,5 +1,7 @@
 package com.todayfish.backend.collection.batch;
 
+import com.todayfish.backend.collection.job.CollectionJob;
+import com.todayfish.backend.collection.job.CollectionJobRepository;
 import com.todayfish.backend.collection.model.CollectionExecutionStatus;
 import com.todayfish.backend.collection.model.CollectionSchedule;
 import com.todayfish.backend.collection.model.ExecutionKeyGenerator;
@@ -21,6 +23,7 @@ import java.util.UUID;
 public class CollectionBatchService {
 
     private final CollectionBatchRepository repository;
+    private final CollectionJobRepository jobRepository;
     private final JsonMapper jsonMapper;
 
     public UUID getOrCreate(
@@ -62,12 +65,30 @@ public class CollectionBatchService {
 
     public void complete(UUID batchId, Instant completedAt, CollectionExecutionStatus result) {
         CollectionBatch batch = findForUpdates(batchId);
+
+        boolean hasActiveJob = jobRepository
+                .findAllByBatch_Id(batchId)
+                .stream()
+                .anyMatch(job -> !job.getStatus().isTerminal());
+
+        if (hasActiveJob) {
+            throw new IllegalStateException(
+                    "Collection batch has unfinished jobs: " + batchId
+            );
+        }
         batch.complete(completedAt, result);
     }
 
     public void cancel(UUID batchId, Instant completeAt) {
         CollectionBatch batch = findForUpdates(batchId);
         batch.cancel(completeAt);
+        List<CollectionJob> jobs = jobRepository.findAllByBatch_Id(batchId);
+
+        for (CollectionJob job : jobs) {
+            if (!job.getStatus().isTerminal()) {
+                job.cancel(completeAt);
+            }
+        }
     }
 
     private CollectionBatch findForUpdates(UUID batchId) {

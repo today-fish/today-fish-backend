@@ -1,7 +1,9 @@
 package com.todayfish.backend.collection.job;
 
+import jakarta.persistence.LockModeType;
 import org.springframework.context.annotation.Description;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -72,5 +74,17 @@ public interface CollectionJobRepository
     int tryStart(
             @Param("id") UUID id,
             @Param("startedAt") Instant startedAt
+    );
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT j
+            FROM CollectionJob j
+            WHERE j.id = :id
+                AND j.batch.id = :batchId
+            """)
+    Optional<CollectionJob> findByIdForUpdate(
+            @Param("id") UUID id,
+            @Param("batchId") UUID batchId
     );
 }
