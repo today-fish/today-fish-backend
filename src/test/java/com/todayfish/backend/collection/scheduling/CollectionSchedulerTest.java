@@ -1,4 +1,4 @@
-package com.todayfish.backend.collection.batch;
+package com.todayfish.backend.collection.scheduling;
 
 import com.todayfish.backend.collection.model.JobDefinition;
 import com.todayfish.backend.collection.orchestration.CollectionExecutionPlan;

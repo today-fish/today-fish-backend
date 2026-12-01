@@ -1,5 +1,6 @@
 package com.todayfish.backend.collection.publicapi.model;
 
+import com.todayfish.backend.collection.model.Dataset;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;

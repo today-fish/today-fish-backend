@@ -1,6 +1,6 @@
 package com.todayfish.backend.collection.observation.model;
 
-import com.todayfish.backend.collection.publicapi.model.Dataset;
+import com.todayfish.backend.collection.model.Dataset;
 
 import java.time.LocalDate;
 import java.util.Map;

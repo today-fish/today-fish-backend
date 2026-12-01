@@ -1,5 +1,8 @@
-package com.todayfish.backend.collection.batch;
+package com.todayfish.backend.collection;
 
+import com.todayfish.backend.collection.batch.CollectionBatch;
+import com.todayfish.backend.collection.batch.CollectionBatchRepository;
+import com.todayfish.backend.collection.batch.CollectionBatchService;
 import com.todayfish.backend.collection.job.CollectionJob;
 import com.todayfish.backend.collection.job.CollectionJobRepository;
 import com.todayfish.backend.collection.job.CollectionJobService;
@@ -8,6 +11,7 @@ import com.todayfish.backend.collection.orchestration.CollectionExecutionPlan;
 import com.todayfish.backend.collection.orchestration.CollectionJobExecutor;
 import com.todayfish.backend.collection.orchestration.CollectionOrchestrator;
 import com.todayfish.backend.collection.orchestration.JobExecutionOutcome;
+import com.todayfish.backend.collection.scheduling.CollectionScheduler;
 import com.todayfish.backend.config.TestcontainersConfig;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

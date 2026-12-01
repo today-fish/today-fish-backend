@@ -1,8 +1,8 @@
 package com.todayfish.backend.collection.publicapi.at;
 
+import com.todayfish.backend.collection.model.Dataset;
 import com.todayfish.backend.collection.publicapi.PublicDataCollector;
 import com.todayfish.backend.collection.publicapi.at.dto.AtTradesResponse;
-import com.todayfish.backend.collection.publicapi.exception.AtProviderException;
 import com.todayfish.backend.collection.publicapi.exception.CollectionResponseException;
 import com.todayfish.backend.collection.publicapi.model.*;
 import org.springframework.stereotype.Component;

@@ -1,6 +1,6 @@
 package com.todayfish.backend.collection.publicapi;
 
-import com.todayfish.backend.collection.publicapi.model.Dataset;
+import com.todayfish.backend.collection.model.Dataset;
 
 import java.util.List;
 import java.util.Objects;

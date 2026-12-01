@@ -2,11 +2,10 @@
 package com.todayfish.backend.collection.publicapi.at;
 
 import com.todayfish.backend.collection.publicapi.at.dto.AtTradesResponse;
-import com.todayfish.backend.collection.publicapi.exception.AtProviderException;
 import com.todayfish.backend.collection.publicapi.exception.CollectionResponseException;
 import com.todayfish.backend.collection.publicapi.model.CollectionRequestCommand;
 import com.todayfish.backend.collection.publicapi.model.CollectionResult;
-import com.todayfish.backend.collection.publicapi.model.Dataset;
+import com.todayfish.backend.collection.model.Dataset;
 import com.todayfish.backend.collection.publicapi.model.FollowUpRequestSpec;
 import com.todayfish.backend.collection.publicapi.model.RawApiResponse;
 import org.junit.jupiter.api.BeforeEach;

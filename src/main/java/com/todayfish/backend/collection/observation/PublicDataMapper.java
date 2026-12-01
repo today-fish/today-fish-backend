@@ -1,6 +1,6 @@
 package com.todayfish.backend.collection.observation;
 
-import com.todayfish.backend.collection.publicapi.model.Dataset;
+import com.todayfish.backend.collection.model.Dataset;
 import com.todayfish.backend.collection.observation.model.MappingResult;
 import com.todayfish.backend.collection.publicapi.model.RawApiResponse;
 
