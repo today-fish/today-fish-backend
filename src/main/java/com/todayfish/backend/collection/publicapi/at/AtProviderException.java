@@ -1,4 +1,4 @@
-package com.todayfish.backend.collection.publicapi.exception;
+package com.todayfish.backend.collection.publicapi.at;
 
 public class AtProviderException extends IllegalStateException {
 

@@ -1,4 +1,4 @@
-package com.todayfish.backend.collection.publicapi.model;
+package com.todayfish.backend.collection.model;
 
 // 수집할 데이터셋과 제공기관의 관계를 나타낸다.
 public enum Dataset {

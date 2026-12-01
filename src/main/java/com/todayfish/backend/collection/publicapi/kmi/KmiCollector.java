@@ -5,7 +5,7 @@ import com.todayfish.backend.collection.publicapi.exception.CollectionResponseEx
 import com.todayfish.backend.collection.publicapi.kmi.dto.KmiPriceResponse;
 import com.todayfish.backend.collection.publicapi.model.CollectionRequestCommand;
 import com.todayfish.backend.collection.publicapi.model.CollectionResult;
-import com.todayfish.backend.collection.publicapi.model.Dataset;
+import com.todayfish.backend.collection.model.Dataset;
 import com.todayfish.backend.collection.publicapi.model.RawApiResponse;
 import org.springframework.stereotype.Component;
 

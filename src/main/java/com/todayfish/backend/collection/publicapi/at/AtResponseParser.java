@@ -1,7 +1,6 @@
 package com.todayfish.backend.collection.publicapi.at;
 
 import com.todayfish.backend.collection.publicapi.at.dto.AtTradesResponse;
-import com.todayfish.backend.collection.publicapi.exception.AtProviderException;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.json.JsonMapper;

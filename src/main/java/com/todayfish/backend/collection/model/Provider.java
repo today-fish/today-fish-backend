@@ -1,4 +1,4 @@
-package com.todayfish.backend.collection.publicapi.model;
+package com.todayfish.backend.collection.model;
 
 // 공공 API를 제공하는 기관을 나타낸다.
 public enum Provider {
