@@ -72,7 +72,7 @@ public class CollectionRequest {
         this.requestKey = requireNonBlank(
                 requestKey, "requestKey"
         );
-        this.requestParams = Map.copyOf(requestParams);
+        this.requestParams = RequestParameters.immutableCopy(requestParams);
         this.retryPolicyKey = requireNonBlank(
                 retryPolicyKey, "retryPolicyKey"
         );
@@ -196,7 +196,7 @@ public class CollectionRequest {
     }
 
     public Map<String, Object> getRequestParams() {
-        return Map.copyOf(requestParams);
+        return RequestParameters.immutableCopy(requestParams);
     }
 
     private void validateLease(UUID leaseToken, Instant now) {
