@@ -106,7 +106,7 @@ class CollectionRequestRepositoryTest {
 
     private void scheduleRetry(CollectionRequest request, Instant retryAt) {
         UUID token = UUID.randomUUID();
-        request.claim(token, NOW, LEASE_UNTIL);
+        request.startExecution(token, NOW, LEASE_UNTIL);
         request.scheduleRetry(token, NOW.plusSeconds(1), retryAt, "TIMEOUT");
     }
 
@@ -117,7 +117,7 @@ class CollectionRequestRepositoryTest {
         }
 
         UUID token = UUID.randomUUID();
-        request.claim(token, NOW, LEASE_UNTIL);
+        request.startExecution(token, NOW, LEASE_UNTIL);
 
         switch (status) {
             case SUCCEEDED, NO_DATA -> request.complete(token, COMPLETED_AT, status);
@@ -404,7 +404,7 @@ class CollectionRequestRepositoryTest {
         Instant currentTime = NOW.plusSeconds(10);
         scheduleRetry(retryReady, currentTime);
         scheduleRetry(retryWaiting, currentTime.plusSeconds(30));
-        running.claim(UUID.randomUUID(), NOW, LEASE_UNTIL);
+        running.startExecution(UUID.randomUUID(), NOW, LEASE_UNTIL);
         completeRequest(succeeded, RequestExecutionStatus.SUCCEEDED);
         completeRequest(noData, RequestExecutionStatus.NO_DATA);
         completeRequest(excluded, RequestExecutionStatus.EXCLUDED_BY_POLICY);
@@ -474,6 +474,29 @@ class CollectionRequestRepositoryTest {
                 () -> assertEquals(2, actual.size()),
                 () -> assertEquals(2L, actual.stream().distinct().count())
         );
+    }
+
+    @Test
+    void 만료된_실행권을_가진_Request만_회수_대상으로_조회한다() {
+        CollectionRequest expired = createRequest(job, 1);
+        CollectionRequest active = createRequest(job, 2);
+        CollectionRequest pending = createRequest(job, 3);
+        CollectionJob otherJob = createRunningJob();
+        CollectionRequest other = createRequest(otherJob, 1);
+
+        expired.startExecution(UUID.randomUUID(), NOW, LEASE_UNTIL);
+        active.startExecution(UUID.randomUUID(), NOW, LEASE_UNTIL.plusSeconds(1));
+        other.startExecution(UUID.randomUUID(), NOW, LEASE_UNTIL);
+        entityManager.flush();
+        entityManager.clear();
+
+        List<UUID> actual = repository.findExpiredRequestIds(
+                job.getId(), LEASE_UNTIL, PageRequest.of(0, 100));
+
+        assertEquals(List.of(expired.getId()), actual);
+        assertFalse(actual.contains(active.getId()));
+        assertFalse(actual.contains(pending.getId()));
+        assertFalse(actual.contains(other.getId()));
     }
 
     // ========================================

@@ -95,7 +95,7 @@ public class CollectionRequest {
         );
     }
 
-    public void claim(
+    public void startExecution(
             UUID leaseToken,
             Instant now,
             Instant leaseUntil
@@ -105,7 +105,7 @@ public class CollectionRequest {
         Objects.requireNonNull(leaseUntil, "leaseUntil");
 
         if (status != RequestExecutionStatus.PENDING && status != RequestExecutionStatus.RETRY_PENDING) {
-            throw new IllegalStateException("Cannot claim request in status: " + status);
+            throw new IllegalStateException("Cannot start request in status: " + status);
         }
 
         if (status == RequestExecutionStatus.RETRY_PENDING && now.isBefore(nextAttemptAt)) {
@@ -113,7 +113,7 @@ public class CollectionRequest {
         }
 
         if (!leaseUntil.isAfter(now)) {
-            throw new IllegalArgumentException("Lease expiration must be after claim time");
+            throw new IllegalArgumentException("Lease expiration must be after start time");
         }
 
         this.attemptCount = Math.incrementExact(attemptCount);
@@ -157,11 +157,27 @@ public class CollectionRequest {
                 errorCode, "errorCode"
         );
 
-        this.status = RequestExecutionStatus.RETRY_PENDING;
-        this.nextAttemptAt = nextAttemptAt;
-        this.errorCode = validatedErrorCode;
+        setRetryPending(nextAttemptAt, validatedErrorCode);
+    }
 
-        clearLease();
+    public boolean recoverExpiredExecution(
+            Instant now,
+            Instant nextAttemptAt,
+            String errorCode
+    ) {
+        Objects.requireNonNull(now, "now");
+        Objects.requireNonNull(nextAttemptAt, "nextAttemptAt");
+
+        if (status != RequestExecutionStatus.RUNNING || now.isBefore(leaseUntil)) {
+            return false;
+        }
+
+        if (!nextAttemptAt.isAfter(now)) {
+            throw new IllegalArgumentException("Next attempt time must be after current time");
+        }
+
+        setRetryPending(nextAttemptAt, requireNonBlank(errorCode, "errorCode"));
+        return true;
     }
 
     public void failPermanently(
@@ -234,6 +250,13 @@ public class CollectionRequest {
         this.leaseUntil = null;
     }
 
+    private void setRetryPending(Instant nextAttemptAt, String errorCode) {
+        this.status = RequestExecutionStatus.RETRY_PENDING;
+        this.nextAttemptAt = nextAttemptAt;
+        this.errorCode = errorCode;
+        clearLease();
+    }
+
     private static String requireNonBlank(
             String value,
             String fieldName
@@ -245,5 +268,16 @@ public class CollectionRequest {
         }
 
         return value;
+    }
+
+    public boolean isReady(Instant now) {
+        Objects.requireNonNull(now, "now");
+
+        return switch (status) {
+            case PENDING -> true;
+            case RETRY_PENDING -> !now.isBefore(nextAttemptAt);
+            case RUNNING, SUCCEEDED, NO_DATA,
+                 EXCLUDED_BY_POLICY, FAILED_PERMANENT -> false;
+        };
     }
 }

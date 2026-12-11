@@ -84,4 +84,19 @@ public interface CollectionRequestRepository
             @Param("now") Instant now,
             Pageable pageable
     );
+
+    @Query("""
+            SELECT r.id
+            FROM CollectionRequest r
+            WHERE r.job.id = :jobId
+              AND r.status =
+                  com.todayfish.backend.collection.request.RequestExecutionStatus.RUNNING
+              AND r.leaseUntil <= :now
+            ORDER BY r.id
+            """)
+    List<UUID> findExpiredRequestIds(
+            @Param("jobId") UUID jobId,
+            @Param("now") Instant now,
+            Pageable pageable
+    );
 }

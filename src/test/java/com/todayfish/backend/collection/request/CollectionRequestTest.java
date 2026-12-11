@@ -58,7 +58,7 @@ class CollectionRequestTest {
     }
 
     private void claimRequest() {
-        request.claim(TOKEN, NOW, LEASE_UNTIL);
+        request.startExecution(TOKEN, NOW, LEASE_UNTIL);
     }
 
     private void assertLeaseCleared() {
@@ -121,7 +121,7 @@ class CollectionRequestTest {
 
         assertThrows(
                 IllegalStateException.class,
-                () -> request.claim(
+                () -> request.startExecution(
                         NEXT_TOKEN,
                         NOW,
                         LEASE_UNTIL
@@ -136,7 +136,7 @@ class CollectionRequestTest {
     void 만료시각이_유효하지_않으면_실행권을_획득할_수_없다() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> request.claim(TOKEN, NOW, NOW)
+                () -> request.startExecution(TOKEN, NOW, NOW)
         );
 
         assertEquals(
@@ -235,6 +235,41 @@ class CollectionRequestTest {
     }
 
     @Test
+    void 만료된_실행권을_회수한_뒤_새_토큰으로_다시_시작한다() {
+        claimRequest();
+        Instant expiredAt = LEASE_UNTIL;
+        Instant retryAt = expiredAt.plusSeconds(30);
+
+        assertTrue(request.recoverExpiredExecution(expiredAt, retryAt, "LEASE_EXPIRED"));
+        assertEquals(RequestExecutionStatus.RETRY_PENDING, request.getStatus());
+        assertLeaseCleared();
+
+        request.startExecution(NEXT_TOKEN, retryAt, retryAt.plusSeconds(60));
+
+        assertAll(
+                () -> assertEquals(RequestExecutionStatus.RUNNING, request.getStatus()),
+                () -> assertEquals(2, request.getAttemptCount()),
+                () -> assertEquals(NEXT_TOKEN, request.getLeaseToken()),
+                () -> assertNull(request.getNextAttemptAt())
+        );
+    }
+
+    @Test
+    void 잘못된_회수_시각은_기존_실행권을_유지한다() {
+        claimRequest();
+
+        assertThrows(IllegalArgumentException.class,
+                () -> request.recoverExpiredExecution(LEASE_UNTIL, LEASE_UNTIL, "LEASE_EXPIRED"));
+
+        assertAll(
+                () -> assertEquals(RequestExecutionStatus.RUNNING, request.getStatus()),
+                () -> assertEquals(TOKEN, request.getLeaseToken()),
+                () -> assertEquals(LEASE_UNTIL, request.getLeaseUntil()),
+                () -> assertEquals(1, request.getAttemptCount())
+        );
+    }
+
+    @Test
     void 재시도_예정시각_이전에는_점유할_수_없다() {
         claimRequest();
 
@@ -249,7 +284,7 @@ class CollectionRequestTest {
 
         assertThrows(
                 IllegalStateException.class,
-                () -> request.claim(
+                () -> request.startExecution(
                         NEXT_TOKEN,
                         retryAt.minusSeconds(1),
                         retryAt.plusSeconds(60)
@@ -279,7 +314,7 @@ class CollectionRequestTest {
                 "TIMEOUT"
         );
 
-        request.claim(
+        request.startExecution(
                 NEXT_TOKEN,
                 retryAt,
                 nextLeaseUntil
@@ -362,7 +397,7 @@ class CollectionRequestTest {
                 "TIMEOUT"
         );
 
-        request.claim(
+        request.startExecution(
                 NEXT_TOKEN,
                 retryAt,
                 retryAt.plusSeconds(60)
