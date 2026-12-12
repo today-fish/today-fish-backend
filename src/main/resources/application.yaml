@@ -37,3 +37,15 @@ collection:
     enabled: false
     cron: "0 0 6 * * *"
     zone: "Asia/Seoul"
+  retry:
+    policies:
+      at-v1:
+        max-attempts: 3
+        initial-delay: 30s
+        max-delay: 5m
+        lease-duration: 60s
+      kmi-v1:
+        max-attempts: 3
+        initial-delay: 30s
+        max-delay: 5m
+        lease-duration: 60s
