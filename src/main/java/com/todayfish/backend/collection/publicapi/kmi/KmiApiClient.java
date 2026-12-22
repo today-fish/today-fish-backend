@@ -38,9 +38,9 @@ public class KmiApiClient {
 
     // Http 요청 fetch
     public RawApiResponse fetchPrices(String speciesCode,
-                                     KmiApiOperation operation,
-                                     LocalDate startDate,
-                                     LocalDate endDate) {
+                                      KmiApiOperation operation,
+                                      LocalDate startDate,
+                                      LocalDate endDate) {
 
         if (speciesCode == null || speciesCode.isBlank()) {
             throw new IllegalArgumentException("Invalid KMI species Code");
@@ -67,6 +67,7 @@ public class KmiApiClient {
                     return uriBuilder.build();
                 })
                 .exchange((request, response) -> {
+                    String retryAfter = response.getHeaders().getFirst(HttpHeaders.RETRY_AFTER);
                     byte[] body = response.getBody()
                             .readNBytes(MAX_RESPONSE_BYTES + 1);
 
@@ -83,7 +84,8 @@ public class KmiApiClient {
                                             .getFirst(HttpHeaders.CONTENT_TYPE),
                                     ""
                             ),
-                            body
+                            body,
+                            retryAfter
                     );
                 });
     }

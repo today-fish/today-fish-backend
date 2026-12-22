@@ -6,6 +6,9 @@ import com.todayfish.backend.collection.publicapi.model.RawApiResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.client.RestClient;
 
 import java.io.IOException;
@@ -40,6 +43,7 @@ class AtApiClientTest {
 
     private volatile int responseStatus = 200;
     private volatile String responseContentType = "application/json";
+    private volatile String responseRetryAfter;
 
     @BeforeEach
     void setUp() throws IOException {
@@ -53,8 +57,15 @@ class AtApiClientTest {
 
             if (responseContentType != null) {
                 exchange.getResponseHeaders().set(
-                        "Content-Type",
+                        HttpHeaders.CONTENT_TYPE,
                         responseContentType
+                );
+            }
+
+            if (responseRetryAfter != null) {
+                exchange.getResponseHeaders().set(
+                        HttpHeaders.RETRY_AFTER,
+                        responseRetryAfter
                 );
             }
 
@@ -181,6 +192,32 @@ class AtApiClientTest {
         );
 
         assertNull(receivedQuery.get());
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+            value = {
+                    "429|120",
+                    "503|Fri, 18 Dec 2026 13:00:00 GMT",
+                    "429|NULL",
+                    "200|NULL"
+            },
+            delimiter = '|',
+            nullValues = "NULL"
+    )
+    void HTTP_응답의_RetryAfter를_원본_그대로_보존한다(int statusCode, String retryAfter) {
+        // given
+        responseStatus = statusCode;
+        responseRetryAfter = retryAfter;
+
+        // when
+        RawApiResponse response = fetchTrades(client, 1);
+
+        // then
+        assertAll(
+                () -> assertEquals(statusCode, response.statusCode()),
+                () -> assertEquals(retryAfter, response.retryAfter())
+        );
     }
 
     private AtApiClient createClient(String serviceKey) {

@@ -72,6 +72,7 @@ public class AtApiClient {
                     return urlBuilder.build(Map.of("serviceKey", atApiProperties.serviceKey()));
                 })
                 .exchange((request, response) -> {
+                    String retryAfter = response.getHeaders().getFirst(HttpHeaders.RETRY_AFTER);
                     byte[] body = response.getBody().readNBytes(MAX_RESPONSE_BYTE + 1);
                     if (body.length > MAX_RESPONSE_BYTE) {
                         throw new IllegalStateException("aT response exceeds maximum allowed size: " + MAX_RESPONSE_BYTE);
@@ -86,7 +87,8 @@ public class AtApiClient {
                                     ),
                                     ""
                             ),
-                            body
+                            body,
+                            retryAfter
                     );
                 });
     }

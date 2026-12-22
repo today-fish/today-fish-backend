@@ -2,6 +2,9 @@
 package com.todayfish.backend.collection.publicapi.model;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
@@ -105,6 +108,28 @@ class RawApiResponseTest {
         assertDoesNotThrow(
                 () -> rawResponse(new byte[0], Map.of(), 599)
         );
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = {
+            "120",
+            "0",
+            "abc",
+            " 120 ",
+            "Fri, 18 Dec 2026 13:00:00 GMT"
+    })
+    void RetryAfter를_원본_그대로_보존한다(String retryAfter) {
+        RawApiResponse response = new RawApiResponse(
+                URI.create("https://example.com/api"),
+                Map.of(),
+                429,
+                "application/json",
+                new byte[0],
+                retryAfter
+        );
+
+        assertEquals(retryAfter, response.retryAfter());
     }
 
     private RawApiResponse rawResponse(
